@@ -1,0 +1,22 @@
+import axios from 'axios'
+import { env } from '@/shared/config/env'
+
+export const httpClient = axios.create({
+  baseURL: env.apiBaseUrl,
+  timeout: 15_000,
+  headers: { 'Content-Type': 'application/json' },
+})
+
+httpClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (axios.isAxiosError(error)) {
+      const message =
+        (error.response?.data as { message?: string } | undefined)?.message ??
+        error.message ??
+        'Request failed'
+      return Promise.reject(new Error(message))
+    }
+    return Promise.reject(error)
+  },
+)
